@@ -1,0 +1,6 @@
+{
+  "appId": "com.powday.app",
+  "appName": "Powday",
+  "webDir": "www",
+  "android": { "adjustMarginsForEdgeToEdge": "force" }
+}
