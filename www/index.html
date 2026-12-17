@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Powday</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2a33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+:root{
+  --paper:#eef3f6; --card:#ffffff; --ink:#0e2a33; --mute:#5b7480; --line:#cbd9e0;
+  --s1:#a9c8da; --s2:#4f89ad; --s3:#16466d; --pow:#f25c1f; --warm:#c3ccd1; --cold:#7fb2d0;
+  --head:"sans-serif-condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0a1b21;--card:#122a33;--ink:#e6f0f4;--mute:#8aa5b1;--line:#24424d;--s1:#4f7a93;--s2:#6fa8cc;--s3:#a9d4ee;--warm:#3b4e56;--cold:#4f89ad}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.4 system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px 40px}
+header{position:sticky;top:0;z-index:5;background:var(--paper);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+h1{font:800 34px/1 var(--head);letter-spacing:-.5px;margin:0}
+.upd{font-size:12px;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button,select{font:inherit;color:var(--ink)}
+.near{background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:10px 16px;font-weight:700;display:flex;gap:8px;align-items:center}
+.near.on{background:var(--pow);color:#fff}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{background:none;border:0;padding:9px 12px;font-weight:600;color:var(--mute)}
+.seg button.on{background:var(--ink);color:var(--paper)}
+select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 8px;max-width:100%}
+.ico{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-weight:700}
+#alert{margin:14px 0 4px;border-left:6px solid var(--pow);background:var(--card);padding:12px 14px;border-radius:0 12px 12px 0}
+#alert b{font:800 20px/1.1 var(--head);display:block;margin-bottom:4px}
+#alert div{font-size:14px}
+#note{color:var(--mute);font-size:13px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden}
+.sum{padding:12px 14px;cursor:pointer}
+.row1{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.nm{font:800 22px/1.05 var(--head)}
+.sub{color:var(--mute);font-size:13px;margin-top:2px}
+.big{text-align:right;font:800 30px/1 var(--head)}
+.big small{display:block;font:600 11px/1.2 system-ui,sans-serif;color:var(--mute);margin-top:3px}
+.tag{display:inline-block;background:var(--pow);color:#fff;font-weight:800;border-radius:6px;padding:2px 8px;font-size:13px;margin-top:6px}
+.chips{display:flex;gap:6px;margin-top:10px}
+.chip{flex:1;border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
+.chip b{display:block;font:800 17px/1.1 var(--head)}
+.chip span{font-size:11px;color:var(--mute)}
+.strip{display:flex;gap:3px;align-items:flex-end;height:34px;margin-top:10px}
+.strip i{flex:1;background:var(--s2);border-radius:2px 2px 0 0;min-height:2px}
+.strip i.p{background:var(--pow)}
+.det{display:none;border-top:1px solid var(--line);padding:12px 14px}
+.card.open .det{display:block}
+.det h3{font:800 15px/1 var(--head);margin:4px 0 8px;color:var(--mute)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.tip{min-height:20px;font-size:13px;margin:6px 0 10px}
+.days{width:100%;border-collapse:collapse;font-size:14px}
+.days td{padding:5px 4px;border-bottom:1px solid var(--line)}
+.days td:first-child{font-weight:700;white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:var(--s2)}
+.bar.p{background:var(--pow)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a{flex:1 1 30%;text-align:center;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 6px;font-weight:700}
+.star{background:none;border:0;font-size:22px;line-height:1;padding:0 4px;color:var(--mute)}
+.star.on{color:var(--pow)}
+footer{color:var(--mute);font-size:12px;margin-top:18px}
+footer a{color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top"><h1>Powday</h1><div class="upd" id="upd"></div></div>
+  <div class="ctl">
+    <button class="near" id="near"><span>◎</span><span id="nearTxt">Near me</span></button>
+    <div class="seg" id="unit"><button data-u="in" class="on">in</button><button data-u="cm">cm</button></div>
+    <select id="thr" aria-label="Powder day threshold"></select>
+    <select id="sort" aria-label="Sort">
+      <option value="snow">Most snow, 15 days</option>
+      <option value="powder">Soonest powder day</option>
+      <option value="dist">Closest</option>
+    </select>
+    <button class="ico" id="fav" title="Show only favorites">★</button>
+    <button class="ico" id="ref" title="Refresh">↻</button>
+  </div>
+</header>
+<div id="alert" hidden></div>
+<div id="note"></div>
+<main id="list"></main>
+<footer>Forecast data: Open-Meteo (free, no key). Snow amounts are model estimates at the elevation shown, not resort reports. Avalanche forecasts: <a href="https://nwac.us" target="_blank" rel="noopener">nwac.us</a></footer>
+</div>
+<script>
+const R=[
+["Mt. Baker","WA",48.857,-121.669,1500],["Crystal Mountain","WA",46.935,-121.474,1800],["Stevens Pass","WA",47.745,-121.089,1250],
+["Summit at Snoqualmie","WA",47.428,-121.413,900],["White Pass","WA",46.637,-121.391,1340],["Mission Ridge","WA",47.293,-120.399,1500],
+["49 Degrees North","WA",48.793,-117.565,1400],["Mt. Spokane","WA",47.923,-117.116,1500],
+["Mt. Hood Meadows","OR",45.331,-121.665,1700],["Timberline","OR",45.331,-121.711,1800],["Mt. Hood Skibowl","OR",45.302,-121.775,1200],
+["Mt. Bachelor","OR",43.979,-121.688,2000],["Willamette Pass","OR",43.593,-122.039,1500],["Hoodoo","OR",44.408,-121.871,1400],["Anthony Lakes","OR",45.175,-118.236,2200],
+["Schweitzer","ID",48.368,-116.622,1800],["Lookout Pass","ID",47.456,-115.696,1400],["Silver Mountain","ID",47.508,-116.113,1500],["Brundage","ID",45.004,-116.156,1900],
+["Whistler Blackcomb","BC",50.083,-122.953,1800],["Cypress","BC",49.396,-123.204,900],["Grouse","BC",49.380,-123.080,1000],["Mt. Seymour","BC",49.368,-122.947,1000],["Mt. Washington","BC",49.738,-125.304,1200]
+].map((a,i)=>({id:i,name:a[0],st:a[1],lat:a[2],lon:a[3],el:a[4]}));
+const ROAD={WA:["https://wsdot.com/travel/real-time/mountainpasses/","WSDOT passes"],OR:["https://tripcheck.com/","TripCheck"],ID:["https://511.idaho.gov/","Idaho 511"],BC:["https://www.drivebc.ca/","DriveBC"]};
+const TZ="America/Los_Angeles", NEAR_MI=100;
+const $=s=>document.querySelector(s);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S={unit:ls.get("unit","in"),thr:ls.get("thr",6),sort:ls.get("sort","snow"),near:false,favOnly:false,favs:ls.get("favs",[]),loc:ls.get("loc",null),open:new Set(),raw:null,calc:[]};
+const cm2in=c=>c/2.54, mi=(a,b,c,d)=>{const p=Math.PI/180,x=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2;return 3959*2*Math.asin(Math.sqrt(x))};
+function fmt(cm,bare){if(S.unit==="cm"){const v=Math.round(cm);return v+(bare?"":" cm")}const v=cm2in(cm);if(v<0.05)return bare?"0":"0\"";const s=v<10?v.toFixed(1):String(Math.round(v));return s+(bare?"":"\"")}
+function dist(mi_){return S.unit==="cm"?Math.round(mi_*1.609)+" km":Math.round(mi_)+" mi"}
+function elev(m){return S.unit==="cm"?m.toLocaleString()+" m":Math.round(m*3.281).toLocaleString()+" ft"}
+function nowKey(){const p=new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t).value;return `${g("year")}-${g("month")}-${g("day")}T${g("hour")}:00`}
+const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const dow=d=>WD[new Date(d+"T12:00:00").getDay()];
+const dlab=d=>{const x=new Date(d+"T12:00:00");return `${WD[x.getDay()]} ${x.getMonth()+1}/${x.getDate()}`};
+
+async function load(){
+  $("#note").textContent="Loading forecast…";
+  const q=new URLSearchParams({latitude:R.map(r=>r.lat).join(","),longitude:R.map(r=>r.lon).join(","),elevation:R.map(r=>r.el).join(","),
+    hourly:"snowfall,temperature_2m",daily:"snowfall_sum,temperature_2m_max,temperature_2m_min,wind_speed_10m_max",
+    past_days:3,forecast_days:15,timezone:TZ,temperature_unit:"fahrenheit",wind_speed_unit:"mph"});
+  try{
+    const res=await fetch("https://api.open-meteo.com/v1/forecast?"+q);
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const j=await res.json();
+    S.raw=Array.isArray(j)?j:[j];
+    ls.set("cache",{t:Date.now(),d:S.raw});
+    $("#note").textContent="";
+  }catch(e){
+    const c=ls.get("cache",null);
+    if(c){S.raw=c.d;$("#note").textContent="Offline — showing the last saved forecast."}
+    else{$("#note").textContent="Couldn't load the forecast. Check your connection and tap ↻.";return}
+  }
+  compute();render();
+}
+function compute(){
+  const key=nowKey(),today=key.slice(0,10);
+  S.calc=R.map((r,n)=>{
+    const d=S.raw[n];if(!d)return null;
+    const t=d.hourly.time,sn=d.hourly.snowfall.map(x=>x||0),tp=d.hourly.temperature_2m;
+    let i=t.indexOf(key);if(i<0)i=72;
+    const sum=(a,b)=>{let s=0;for(let k=Math.max(0,a);k<Math.min(sn.length,b);k++)s+=sn[k];return s};
+    const dt=d.daily.time;let di=dt.indexOf(today);if(di<0)di=3;
+    const days=dt.slice(di).map((date,k)=>({date,snow:d.daily.snowfall_sum[di+k]||0,hi:d.daily.temperature_2m_max[di+k],lo:d.daily.temperature_2m_min[di+k],wind:d.daily.wind_speed_10m_max[di+k]}));
+    return {r,i,t,sn,tp,days,p24:sum(i-24,i),p72:sum(i-72,i),n24:sum(i,i+24),n7:sum(i,i+168),tot:sum(i,sn.length),
+      d:S.loc?mi(S.loc.lat,S.loc.lon,r.lat,r.lon):null};
+  }).filter(Boolean);
+}
+const thrCm=()=>S.thr*2.54;
+function nextPow(c){return c.days.find(x=>x.snow>=thrCm())}
+
+function visible(){
+  let a=S.calc.slice();
+  if(S.favOnly)a=a.filter(c=>S.favs.includes(c.r.id));
+  S.nearNote="";
+  if(S.near&&S.loc){
+    const w=a.filter(c=>c.d<=NEAR_MI);
+    if(w.length)a=w;else{a.sort((x,y)=>x.d-y.d);a=a.slice(0,4);S.nearNote=`Nothing within ${dist(NEAR_MI)} — showing the 4 closest mountains.`}
+  }
+  const s=S.sort;
+  if(s==="dist"&&S.loc)a.sort((x,y)=>x.d-y.d);
+  else if(s==="powder")a.sort((x,y)=>{const p=nextPow(x),q=nextPow(y);if(p&&q)return p.date<q.date?-1:p.date>q.date?1:y.tot-x.tot;return p?-1:q?1:y.tot-x.tot});
+  else a.sort((x,y)=>y.tot-x.tot);
+  return a;
+}
+function render(){
+  if(!S.calc.length)return;
+  $("#thr").innerHTML=[4,6,8,12].map(v=>`<option value="${v}" ${v===S.thr?"selected":""}>Powder day ≥ ${S.unit==="cm"?Math.round(v*2.54):v} ${S.unit}</option>`).join("");
+  $("#sort option[value=dist]").disabled=!S.loc;
+  $("#sort").value=(S.sort==="dist"&&!S.loc)?"snow":S.sort;
+  const list=visible();
+  const upd=ls.get("cache",null);
+  $("#upd").textContent=upd?"Updated "+new Date(upd.t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"";
+  if(S.nearNote)$("#note").textContent=S.nearNote;else if(!$("#note").textContent.startsWith("Offline"))$("#note").textContent=S.favOnly&&!list.length?"No favorites yet — tap ☆ on a mountain.":"";
+  // alerts
+  const hits=[];
+  list.forEach(c=>{
+    if(c.p24>=thrCm())hits.push({c,txt:`fresh ${fmt(c.p24)} in the last 24h`,sort:0});
+    else{const p=c.days.slice(0,3).find(x=>x.snow>=thrCm());if(p)hits.push({c,txt:`${fmt(p.snow)} on ${dlab(p.date)}`,sort:1})}
+  });
+  const al=$("#alert");
+  if(hits.length){al.hidden=false;al.innerHTML=`<b>Powder day alert</b>`+hits.slice(0,5).map(h=>`<div>${h.c.r.name}: ${h.txt}</div>`).join("")+(hits.length>5?`<div>+${hits.length-5} more</div>`:"")}
+  else al.hidden=true;
+  notify(hits);
+  $("#list").innerHTML=list.map(card).join("");
+  list.forEach(c=>{if(S.open.has(c.r.id))drawDetail(c)});
+  $("#near").classList.toggle("on",S.near);
+  $("#fav").classList.toggle("on",S.favOnly);$("#fav").style.background=S.favOnly?"var(--pow)":"";$("#fav").style.color=S.favOnly?"#fff":"";
+}
+function card(c){
+  const r=c.r,np=nextPow(c),fresh=c.p24>=thrCm(),max=Math.max(thrCm(),...c.days.map(x=>x.snow));
+  const tag=fresh?`<span class="tag">Fresh powder</span>`:np?`<span class="tag">Powder day ${dow(np.date)}</span>`:"";
+  const strip=c.days.map(x=>`<i class="${x.snow>=thrCm()?"p":""}" style="height:${Math.max(6,x.snow/max*100)}%"></i>`).join("");
+  const fav=S.favs.includes(r.id);
+  return `<article class="card ${S.open.has(r.id)?"open":""}" data-id="${r.id}">
+  <div class="sum">
+    <div class="row1"><div><div class="nm">${r.name}</div><div class="sub">${r.st} · ${elev(r.el)}${c.d!=null?" · "+dist(c.d):""}</div>${tag}</div>
+    <div style="text-align:right"><button class="star ${fav?"on":""}" data-fav="${r.id}" aria-label="Favorite">${fav?"★":"☆"}</button><div class="big">${fmt(c.n7,1)}<small>next 7 days</small></div></div></div>
+    <div class="chips"><div class="chip"><b>${fmt(c.p24)}</b><span>last 24h</span></div><div class="chip"><b>${fmt(c.n24)}</b><span>next 24h</span></div><div class="chip"><b>${fmt(c.p72)}</b><span>last 3 days</span></div><div class="chip"><b>${fmt(c.tot)}</b><span>15 days</span></div></div>
+    <div class="strip">${strip}</div>
+  </div><div class="det"></div></article>`;
+}
+function drawDetail(c){
+  const el=document.querySelector(`.card[data-id="${c.r.id}"] .det`);if(!el)return;
+  const r=c.r,H=c.t.length,start=c.i,n=H-start,bw=4,h=100,W=n*bw;
+  let mx=Math.max(0.5,...c.sn.slice(start));
+  const pd=new Set(c.days.filter(x=>x.snow>=thrCm()).map(x=>x.date));
+  let bars="",lab="";
+  for(let k=0;k<n;k++){
+    const idx=start+k,v=c.sn[idx],date=c.t[idx].slice(0,10),hr=c.t[idx].slice(11,13);
+    const bh=v>0?Math.max(2,v/mx*h):0;
+    const col=pd.has(date)?"var(--pow)":v>=0.5?"var(--s3)":v>=0.2?"var(--s2)":"var(--s1)";
+    if(bh)bars+=`<rect x="${k*bw}" y="${h-bh}" width="${bw-1}" height="${bh}" fill="${col}"/>`;
+    bars+=`<rect x="${k*bw}" y="${h+4}" width="${bw-1}" height="6" fill="${c.tp[idx]<=32?"var(--cold)":"var(--warm)"}"/>`;
+    if(hr==="00"||k===0){bars+=`<line x1="${k*bw}" x2="${k*bw}" y1="0" y2="${h+14}" stroke="var(--line)"/>`;lab+=`<text x="${k*bw+3}" y="${h+27}" font-size="10" fill="var(--mute)">${dow(date)} ${+date.slice(8)}</text>`}
+  }
+  const rows=c.days.map(x=>`<tr><td>${dlab(x.date)}</td><td style="width:38%"><div class="bar ${x.snow>=thrCm()?"p":""}" style="width:${Math.max(2,x.snow/Math.max(thrCm(),...c.days.map(y=>y.snow))*100)}%"></div></td><td><b>${fmt(x.snow)}</b></td><td style="color:var(--mute)">${Math.round(x.hi)}° / ${Math.round(x.lo)}°</td><td style="color:var(--mute)">${Math.round(x.wind)} mph</td></tr>`).join("");
+  const q=encodeURIComponent(r.name+" ski resort"),ro=ROAD[r.st];
+  el.innerHTML=`<h3>Hourly snowfall, next 15 days (tap a bar). Orange = powder day, blue strip = at or below freezing.</h3>
+  <div class="scroll"><svg width="${W}" height="${h+32}" data-svg="${r.id}">${bars}${lab}</svg></div><div class="tip" id="tip${r.id}">&nbsp;</div>
+  <h3>Day by day</h3><table class="days">${rows}</table>
+  <div class="links"><a href="https://www.google.com/search?q=${q}+webcams" target="_blank" rel="noopener">Webcams</a><a href="https://www.youtube.com/results?search_query=${q}+timelapse" target="_blank" rel="noopener">Timelapses</a><a href="${ro[0]}" target="_blank" rel="noopener">Roads · ${ro[1]}</a></div>`;
+  el.querySelector("svg").addEventListener("click",e=>{
+    const b=e.currentTarget.getBoundingClientRect(),k=Math.min(n-1,Math.max(0,Math.floor((e.clientX-b.left)/bw))),idx=start+k;
+    const d=new Date(c.t[idx]+":00");
+    $("#tip"+r.id).textContent=`${dlab(c.t[idx].slice(0,10))} ${(+c.t[idx].slice(11,13)%12||12)}${+c.t[idx].slice(11,13)<12?"am":"pm"}: ${fmt(c.sn[idx])} snow, ${Math.round(c.tp[idx])}°F`;
+  });
+}
+async function notify(hits){
+  const favHits=hits.filter(h=>S.favs.includes(h.c.r.id));
+  if(!favHits.length)return;
+  const day=nowKey().slice(0,10),k="notified";
+  if(ls.get(k,"")===day)return;
+  const body=favHits.slice(0,3).map(h=>`${h.c.r.name}: ${h.txt}`).join("\n");
+  try{
+    const LN=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
+    if(LN){const p=await LN.requestPermissions();if(p.display!=="granted")return;await LN.schedule({notifications:[{id:1,title:"Powder day",body,schedule:{at:new Date(Date.now()+1500)}}]})}
+    else if("Notification" in window){if(Notification.permission==="default")await Notification.requestPermission();if(Notification.permission==="granted")new Notification("Powder day",{body})}
+    else return;
+    ls.set(k,day);
+  }catch(e){}
+}
+async function locate(){
+  const G=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Geolocation;
+  let c;
+  if(G){const p=await G.getCurrentPosition({enableHighAccuracy:false,timeout:15000});c=p.coords}
+  else c=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,{timeout:15000}):no(new Error("no geolocation")));
+  S.loc={lat:c.latitude,lon:c.longitude};ls.set("loc",S.loc);
+  S.calc.forEach(x=>x.d=mi(S.loc.lat,S.loc.lon,x.r.lat,x.r.lon));
+}
+$("#near").onclick=async()=>{
+  if(S.near){S.near=false;render();return}
+  $("#nearTxt").textContent="Locating…";
+  try{await locate();S.near=true;S.sort="dist";ls.set("sort","dist");$("#sort").value="dist"}
+  catch(e){$("#note").textContent="Couldn't get your location. Allow location access for Powday and try again."}
+  $("#nearTxt").textContent="Near me";render();
+};
+$("#unit").onclick=e=>{const u=e.target.dataset.u;if(!u)return;S.unit=u;ls.set("unit",u);[...$("#unit").children].forEach(b=>b.classList.toggle("on",b.dataset.u===u));render()};
+$("#thr").onchange=e=>{S.thr=+e.target.value;ls.set("thr",S.thr);render()};
+$("#sort").onchange=e=>{S.sort=e.target.value;ls.set("sort",S.sort);render()};
+$("#fav").onclick=()=>{S.favOnly=!S.favOnly;render()};
+$("#ref").onclick=load;
+$("#list").onclick=e=>{
+  const f=e.target.closest("[data-fav]");
+  if(f){const id=+f.dataset.fav;S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):[...S.favs,id];ls.set("favs",S.favs);render();return}
+  if(e.target.closest("a,.scroll"))return;
+  const card=e.target.closest(".card");if(!card)return;
+  const id=+card.dataset.id;
+  if(S.open.has(id)){S.open.delete(id);card.classList.remove("open")}
+  else{S.open.add(id);card.classList.add("open");drawDetail(S.calc.find(c=>c.r.id===id))}
+};
+[...$("#unit").children].forEach(b=>b.classList.toggle("on",b.dataset.u===S.unit));
+if("serviceWorker" in navigator&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+load();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.raw){const c=ls.get("cache",null);if(!c||Date.now()-c.t>3600e3)load()}});
+</script>
+</body>
+</html>
